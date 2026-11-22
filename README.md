@@ -7,6 +7,8 @@ It was a challenging and time consuming process, but [this tutorial](https://www
 
 [Download Demo Builds Here](https://github.com/JKHYuen/DX12Engine/releases)
 
+[Demo Video](https://www.youtube.com/watch?v=z6SB4iF6_mY)
+
 **NOTE: This engine renders in HDR colors with floating point color buffers, however Windows HDR mode is not currently supported. Rendering still works, but colors will not be properly tonemapped (it will look dim).**
 
 ![ss1](https://github.com/JKHYuen/DX12Engine/blob/27b916d8c2189ecf1085c38187731ab5e07e364e/screenshots/main.png)
@@ -17,7 +19,7 @@ It was a challenging and time consuming process, but [this tutorial](https://www
 	- Using Epic Game's version of the Cook-Torrance BRDF developed for Unreal 4 ([link](https://cdn2.unrealengine.com/Resources/files/2013SiggraphPresentationsNotes-26915738.pdf) p. 1 - 8)
 	- HDR linear space color calculations
 	- Reinhard-Jodie tonemapping ([link](https://64.github.io/tonemapping/#reinhard-jodie))
-- IBL environment maps (Irradiance and Pre-Filtered (specular) cubemap) generation from equirectangular .hdr files at runtime
+- IBL environment maps [Irradiance and Pre-Filtered (specular) cubemap] generation from equirectangular .hdr files at runtime
 	- Skybox cubemap generation and rendering
 	- Skyboxes/environment maps can be loaded/switched during run time
  

@@ -162,8 +162,8 @@ void PBRGameObject::Render(CommandList& directCommandList, const UpdateEventArgs
 		materialProps.useParallaxShadow = m_RenderProps.useParallaxShadow ? 1.0f : 0.0f;
 		materialProps.minParallaxLayers = (float)m_RenderProps.minParallaxLayers;
 		materialProps.maxParallaxLayers = (float)m_RenderProps.maxParallaxLayers;
-		materialProps.directionalShadowBias = scene.GetDirLight()->GetShadowBias();
 		materialProps.parallaxMagnitude = m_RenderProps.parallaxMagnitude;
+		materialProps.horizonFadeAmount = m_RenderProps.horizonFadeAmount;
 	}
 
 	// Update Resources and Draw

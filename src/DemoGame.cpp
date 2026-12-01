@@ -63,15 +63,16 @@ namespace {
 
 	const std::wstring s_defaultSkyboxName = L"industrial_sunset_puresky_4k.hdr";
 
+	// Default Directional Light params
 	constexpr XMFLOAT3 s_StartingDirLightColor = XMFLOAT3(9.0f, 8.0f, 7.0f);
 	constexpr XMFLOAT3 s_StartingDirLightDegreeAngle = XMFLOAT3(140.0f, 220.0f, 0.0f);
 	
-	// Default Directional Light Shadow params
-	constexpr int   s_StartingShadowMapResolution = 4096;
-	constexpr float s_StartingShadowMapNear       = 0.1f;
-	constexpr float s_StartingShadowMapFar        = 150.0f;
-	constexpr float s_StartingShadowDistance      = 35.0f;
-	constexpr float s_StartingShadowBias          = 0.001f;
+	constexpr int   s_StartingDirShadowMapResolution = 4096;
+	constexpr float s_StartingDirShadowMapNear       = 0.1f;
+	constexpr float s_StartingDirShadowMapFar        = 150.0f;
+	constexpr float s_StartingDirShadowDistance      = 35.0f;
+	constexpr float s_StartingDirShadowBias          = 0.001f;
+	//
 
 	// Camera Projection Matrix Values
 	constexpr float sk_DefaultFOV = 45.0f;
@@ -209,10 +210,10 @@ DemoGame::DemoGame(const std::wstring& name, uint32_t windowWidth, uint32_t wind
 		DirectionalLight::DirectionalLightParams dirLightParams {
 			s_StartingDirLightColor,
 			s_StartingDirLightDegreeAngle,
-			s_StartingShadowMapResolution,
-			s_StartingShadowDistance,
-			{s_StartingShadowMapNear, s_StartingShadowMapFar},
-			s_StartingShadowBias,
+			s_StartingDirShadowMapResolution,
+			s_StartingDirShadowDistance,
+			{s_StartingDirShadowMapNear, s_StartingDirShadowMapFar},
+			s_StartingDirShadowBias,
 			m_Depth_PSO.get()
 		};
 

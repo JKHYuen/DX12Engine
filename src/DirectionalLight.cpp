@@ -64,14 +64,10 @@ DirectionalLight::DirectionalLight(Device& device, DirectionalLightParams params
 }
 
 void DirectionalLight::SetEulerDegreeAngles(float rotX, float rotY, float rotZ) {
-    m_EulerDegreeAngles.x = std::fmod(rotX, 360.0f);
-    m_EulerDegreeAngles.y = std::fmod(rotY, 360.0f);
-    m_EulerDegreeAngles.z = std::fmod(rotZ, 360.0f);
-
     SetQuaternionAngle(XMQuaternionRotationRollPitchYaw(
-        XMConvertToRadians(m_EulerDegreeAngles.x),
-        XMConvertToRadians(m_EulerDegreeAngles.y),
-        XMConvertToRadians(m_EulerDegreeAngles.z)
+        XMConvertToRadians(rotX),
+        XMConvertToRadians(rotY),
+        XMConvertToRadians(rotZ)
     ));
 }
 
@@ -81,15 +77,32 @@ void DirectionalLight::SetQuaternionAngle(XMVECTOR rotationQuaternion) {
 
     XMStoreFloat4(&m_NormDirectionVector, XMVector3Normalize(dirVec));
 
-    m_Translation.x = XMVectorGetX(dirVec) * -m_LightDistance;
-    m_Translation.y = XMVectorGetY(dirVec) * -m_LightDistance;
-    m_Translation.z = XMVectorGetZ(dirVec) * -m_LightDistance;
+    m_Translation.x = m_NormDirectionVector.x * -m_LightDistance;
+    m_Translation.y = m_NormDirectionVector.y * -m_LightDistance;
+    m_Translation.z = m_NormDirectionVector.z * -m_LightDistance;
 
     // Regenerate view matrix
     static XMFLOAT3 up { 0.0f, 1.0f, 0.0f };
     // Always look at origin, direction determined by m_Translation
     static XMFLOAT3 lookAt { 0.0f, 0.0f, 0.0f };
     XMStoreFloat4x4(&m_LightViewMatrix, XMMatrixLookAtLH(XMLoadFloat3(&m_Translation), XMLoadFloat3(&lookAt), XMLoadFloat3(&up)));
+}
+
+XMFLOAT2 DirectionalLight::GetDegreeEulerAngles() const {
+    float x = m_NormDirectionVector.x;
+    float z = m_NormDirectionVector.y;
+    float y = m_NormDirectionVector.z;
+
+    float r = XMVectorGetX(XMVector3Length(XMLoadFloat4(&m_NormDirectionVector)));
+    float p = std::acos(z / r);
+    float t = std::atan2(x, y);
+
+    float rotX = XMConvertToDegrees(p);
+    float rotY = XMConvertToDegrees(t);
+    rotX += rotX < 0 ? 360 : 0;
+    rotY += rotY < 0 ? 360 : 0;
+
+    return { rotX, rotY };
 }
 
 void DirectionalLight::SetShadowNearFarZ(XMFLOAT2 nearFarZ) {

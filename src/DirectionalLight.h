@@ -48,18 +48,17 @@ public:
     void SetEulerDegreeAngles(float rotX, float rotY, float rotZ);
 
     XMFLOAT4 GetNormDirectionVector() const { return m_NormDirectionVector; }
+    XMFLOAT2 GetDegreeEulerAngles() const;
 
-    // Sets direction of light, by rotating default direction (0.0, 0.0, 1.0) by rotation parameters (radians)
+    // Sets direction of light, by rotating default direction (0.0, 1.0, 0.0) by rotation parameters (radians)
     // Updates m_Translation and calls GenerateViewMatrix
     void SetQuaternionAngle(XMVECTOR rotationQuaternion);
 
     float GetShadowBias() const { return m_ShadowBias; }
     void SetShadowBias(float newValue) { m_ShadowBias = newValue; }
 
-    XMFLOAT3 GetEulerDegreeAngles() const { return m_EulerDegreeAngles; }
-
-    XMFLOAT4X4 GetProjMatrix() const { return m_LightProjMat; }
-    XMFLOAT4X4 GetViewMatrix() const { return m_LightViewMatrix; }
+    XMFLOAT4X4 GetProjMatrix() const   { return m_LightProjMat; }
+    XMFLOAT4X4 GetViewMatrix() const   { return m_LightViewMatrix; }
     D3D12_VIEWPORT GetViewPort() const { return m_ViewPort; }
 
     XMFLOAT2 GetShadowNearFarZ() const {return m_ShadowNearFarZ;}
@@ -77,10 +76,8 @@ public:
 private:
     Device& m_Device;
 
-    // normalized 3d free vector representing direction of light
+    // normalized free vector representing direction of light
     XMFLOAT4 m_NormDirectionVector;
-    // Keep euler angle representation for user facing values
-    XMFLOAT3 m_EulerDegreeAngles;
 
     /// For shadow mapping
     float m_LightDistance; // distance of directional light from origin
@@ -98,5 +95,6 @@ private:
     ///
 
     DepthPSO* m_DepthPSO;
+
 };
 

@@ -36,6 +36,7 @@
 #include <string>
 #include "RenderConstants.h"
 #include <cstdint>
+#include <cstdlib>
 
 using namespace DirectX;
 
@@ -177,9 +178,7 @@ namespace {
 		ImGuiIO& io = ImGui::GetIO();
 		ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
 		if(ImGuizmo::Manipulate(*s_CamViewMat.m, *s_CamProjMat.m, s_CurrentGizmoOperation, ImGuizmo::WORLD, s_GizmoSRTMat, s_GizmoDeltaMat, NULL)) {
-			// Note: gizmo currently only supports world space, world space rotations require special care using values in s_GizmoDeltaMat. 
-			//       Translation and scale are updated by decomposing s_GizmoSRTMat values for convenience since we need to update 
-			//       s_ObjTranslation and s_ObjScale anyways
+			// Note: gizmo currently only supports world space, world space rotations use values in s_GizmoDeltaMat. Translation and scale are updated by decomposing s_GizmoSRTMat values for convenience since we need to update s_ObjTranslation and s_ObjScale anyways
 			static float rtDelta[3], dummyVec[3];
 			ImGuizmo::DecomposeMatrixToComponents(s_GizmoDeltaMat, dummyVec, rtDelta, dummyVec);
 			ImGuizmo::DecomposeMatrixToComponents(s_GizmoSRTMat, s_ObjTranslation, dummyVec, s_ObjScale);
@@ -696,7 +695,7 @@ LSHIFT: Move fast\n\
 				if(!sb_DirInit) {
 					sb_DirInit = true;
 
-					XMFLOAT3 startingDirAngles = sceneLight.GetEulerDegreeAngles();
+					XMFLOAT2 startingDirAngles = sceneLight.GetDegreeEulerAngles();
 					memcpy(s_SceneDirLightEulerDegreeAngle, &startingDirAngles, sizeof(float) * 2);
 
 					XMFLOAT4 startingSceneLightColor = sceneLight.GetColor();
@@ -713,10 +712,9 @@ LSHIFT: Move fast\n\
 					sceneLight.SetEulerDegreeAngles(s_SceneDirLightEulerDegreeAngle[0], s_SceneDirLightEulerDegreeAngle[1], 0.0f);
 				}
 
-				ImGui::SameLine();
-
 				// Direction Light Rotate Gizmo
 				{
+					ImGui::SameLine();
 					if(sb_EnableDirLightGizmo) {
 						if(ImGui::Button("Close Gizmo")) {
 							sb_EnableDirLightGizmo = false;
@@ -724,7 +722,6 @@ LSHIFT: Move fast\n\
 						static float s_DirGizmoModelMat[16]{};
 						static float s_DirGizmoDeltaMat[16]{};
 						static float s_GizmoEulerDegreeAngleDelta[3]{};
-
 						static float s_DummyVec[3]{};
 
 						// Position dir light rotation gizmo in front of camera every frame
@@ -734,7 +731,12 @@ LSHIFT: Move fast\n\
 							gizmoPositionVec += XMVector3Rotate(XMVectorSet(0, 0, 5, 1), game.m_MainCamera->Get_Rotation());
 							XMStoreFloat3(&gizmoTranslation, gizmoPositionVec);
 							float gizmoTranslationArr[3]{ gizmoTranslation.x, gizmoTranslation.y, gizmoTranslation.z };
-							ImGuizmo::RecomposeMatrixFromComponents(gizmoTranslationArr, s_DummyVec, s_DummyVec, s_DirGizmoModelMat);
+
+							XMFLOAT2 gizmoRotation = sceneLight.GetDegreeEulerAngles();
+							float gizmoRotationArr[3]{ 0.0f, gizmoRotation.y, 0.0f };
+
+							float gizmoScaleArr[3] {1.0f, 1.0f, 1.0f};
+							ImGuizmo::RecomposeMatrixFromComponents(gizmoTranslationArr, gizmoRotationArr, gizmoScaleArr, s_DirGizmoModelMat);
 						}
 						
 						// Render dir light gizmo and update rotation values
@@ -747,17 +749,30 @@ LSHIFT: Move fast\n\
 
 						float defaultRotLineThickness = ImGuizmo::GetStyle().RotationLineThickness;
 						ImGuizmo::GetStyle().RotationLineThickness = 6.0f;
-						if(ImGuizmo::Manipulate(*s_CamViewMat.m, *s_CamProjMat.m, ImGuizmo::ROTATE_X | ImGuizmo::ROTATE_Y, ImGuizmo::WORLD, s_DirGizmoModelMat, s_DirGizmoDeltaMat)) {
+
+						if(ImGuizmo::Manipulate(*s_CamViewMat.m, *s_CamProjMat.m, ImGuizmo::ROTATE_X | ImGuizmo::ROTATE_Y, ImGuizmo::LOCAL, s_DirGizmoModelMat, s_DirGizmoDeltaMat)) {
 							ImGuizmo::DecomposeMatrixToComponents(s_DirGizmoDeltaMat, s_DummyVec, s_GizmoEulerDegreeAngleDelta, s_DummyVec);
-							s_SceneDirLightEulerDegreeAngle[0] += s_GizmoEulerDegreeAngleDelta[2];
-							s_SceneDirLightEulerDegreeAngle[0] += s_SceneDirLightEulerDegreeAngle[0] < 0.0f ? 360.0f : 0.0f;
-							s_SceneDirLightEulerDegreeAngle[1] += s_GizmoEulerDegreeAngleDelta[0];
-							s_SceneDirLightEulerDegreeAngle[1] += s_SceneDirLightEulerDegreeAngle[1] < 0.0f ? 360.0f : 0.0f;
+							// Axes are swizzled to match engine
+							float gizmoDeltaRotX = s_GizmoEulerDegreeAngleDelta[2];
+							float gizmoDeltaRotY = s_GizmoEulerDegreeAngleDelta[0];
 
-							s_SceneDirLightEulerDegreeAngle[0] = std::fmod(s_SceneDirLightEulerDegreeAngle[0], 360.0f);
-							s_SceneDirLightEulerDegreeAngle[1] = std::fmod(s_SceneDirLightEulerDegreeAngle[1], 360.0f);
+							// Only allow one axis to move at a time. ImGuizmo internal matrix calculations introduce error, causing instability in other axes. 0.1 is an arbitrary threshold.
+							if(std::abs(gizmoDeltaRotX) >= 0.1) gizmoDeltaRotY = 0.0f;
+							if(std::abs(gizmoDeltaRotY) >= 0.1) gizmoDeltaRotX = 0.0f;
 
-							sceneLight.SetEulerDegreeAngles(s_SceneDirLightEulerDegreeAngle[0], s_SceneDirLightEulerDegreeAngle[1], 0.0f);
+							// Note: delta limited to 90 degrees (values should be low in normal use) as a hacky way to fix bug where directional light y angle flips by 180 degrees if x angle delta is too big (exact cause unknown)
+							if(std::abs(gizmoDeltaRotX) < 90 && std::abs(gizmoDeltaRotY) < 90) {
+								s_SceneDirLightEulerDegreeAngle[0] += gizmoDeltaRotX;
+								s_SceneDirLightEulerDegreeAngle[1] += gizmoDeltaRotY;
+
+								// value clamping is just to make degree values look nice on DragFloat2 UI
+								s_SceneDirLightEulerDegreeAngle[0] += s_SceneDirLightEulerDegreeAngle[0] < 0.0f ? 360.0f : 0.0f;
+								s_SceneDirLightEulerDegreeAngle[0] = std::fmod(s_SceneDirLightEulerDegreeAngle[0], 360.0f);
+								s_SceneDirLightEulerDegreeAngle[1] += s_SceneDirLightEulerDegreeAngle[1] < 0.0f ? 360.0f : 0.0f;
+								s_SceneDirLightEulerDegreeAngle[1] = std::fmod(s_SceneDirLightEulerDegreeAngle[1], 360.0f);
+
+								sceneLight.SetEulerDegreeAngles(s_SceneDirLightEulerDegreeAngle[0], s_SceneDirLightEulerDegreeAngle[1], 0.0f);
+							}
 						}
 						ImGuizmo::GetStyle().RotationLineThickness = defaultRotLineThickness;
 					}
@@ -1099,6 +1114,12 @@ void EditorGui::DrawObjectInspector(Device& device, const DemoGame& game) {
 			ImGui::DragInt("Min Parallax Layers", &pickedPBRGameObject->m_RenderProps.minParallaxLayers, 1.0f, 0, 100, "%d", kSliderFlags);
 			ImGui::DragInt("Max Parallax Layers", &pickedPBRGameObject->m_RenderProps.maxParallaxLayers, 1.0f, 0, 100, "%d", kSliderFlags);
 		}
+
+		ImGui::SeparatorText("Specular Horizon Fade");
+		{
+			ImGui::DragFloat("Fade Amount", &pickedPBRGameObject->m_RenderProps.horizonFadeAmount, 0.01f, 0.0f, 10.0f, "%.1f", kSliderFlags);
+		}
+
 	}
 
 	/// Object Inspector Window End

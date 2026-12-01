@@ -48,12 +48,12 @@ struct alignas(16) PBRMaterialProps {
 	float useParallaxShadow;
 	float minParallaxLayers;
 	float maxParallaxLayers;
-	float directionalShadowBias;
-
 	float parallaxMagnitude;
-	float pad1;
+
+	float horizonFadeAmount;
 	float pad2;
 	float pad3;
+	float pad4;
 };
 
 struct alignas(16) PointLightProps {

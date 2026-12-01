@@ -6,10 +6,9 @@ cbuffer MaterialCB : register(b0, space1) {
     float UseParallaxShadow;
     float MinParallaxLayers;
     float MaxParallaxLayers;
-
-    float DirectionalShadowBias; // currently unsued
-
     float ParallaxMagnitude;
+    
+    float HorizonFadeAmount;
 };
 
 struct PointLight {
@@ -340,7 +339,13 @@ float4 main(PixelInputType i) : SV_TARGET {
     const float3 indirect_kD = (1.0 - indirect_kS) * (1.0 - metallic);
     
     const float3 ambientDiffuse = indirect_kD * irradianceMap * albedo;
-    const float3 ambientIndirectSpecular = prefilterMap * (indirect_kS * envBRDF.x + envBRDF.y);
+    
+    float3 ambientIndirectSpecular = prefilterMap * (indirect_kS * envBRDF.x + envBRDF.y);
+    
+    // Horizon Fade
+    // SOURCE: https://marmosetco.tumblr.com/post/81245981087
+    const float horizonFade = saturate(1.0 + HorizonFadeAmount * dot(R, normalize(i.normal)));
+    ambientIndirectSpecular *= horizonFade * horizonFade;
 
     const float3 ambient = (ambientDiffuse + ambientIndirectSpecular) * ao;
 /// END IBL AMBIENT LIGHTING

@@ -55,6 +55,8 @@ public:
 		int minParallaxLayers = 8;
 		int maxParallaxLayers = 32;
 
+		float horizonFadeAmount = 0.0f;
+
 		XMFLOAT2 uvScale { 1.0f, 1.0f };
 
 		// PSOs are owned by DemoGame

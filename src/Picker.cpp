@@ -83,17 +83,17 @@ GameObject* Picker::MouseRaycast(Scene& scene, const Camera& camera, int mouseX,
 
 		for(auto& go : scene.m_SceneObjects) {
 			float hitDistance = 0.0f;
-			if(go->GetAABB().Intersects(origin, direction, hitDistance)) {
+			if(go->GetAABB().Intersects(origin, direction, hitDistance) && go->GetEnabledState()) {
 				b_RayCastHit = true;
 				m_RaycastCache.emplace_back(hitDistance, go.get());
 			}
 		}
 
 		// Polymorphism can be used for point lights with above loop since they are GameObjects, 
-		// but they are kept seperate for 
+		// but they are kept seperate for convenience 
 		for(auto& pl : scene.m_PointLights) {
 			float hitDistance = 0.0f;
-			if(pl->GetAABB().Intersects(origin, direction, hitDistance)) {
+			if(pl->GetAABB().Intersects(origin, direction, hitDistance) && pl->GetEnabledState()) {
 				b_RayCastHit = true;
 				m_RaycastCache.emplace_back(hitDistance, pl.get());
 			}

@@ -43,6 +43,9 @@ public:
 	GameObject(XMFLOAT3 translation, float scale, std::shared_ptr<Mesh> mesh, const std::string& name);
 	virtual ~GameObject() = default;
 
+	bool GetEnabledState() const { return mb_Enabled; };
+	void SetEnabledState(bool state) { mb_Enabled = state; };
+
 	XMFLOAT3 GetTranslation()   const { return m_Translation; };
 	// Radians!
 	XMFLOAT3 GetEulerRotation() const { return m_RadianEulerRotation; };
@@ -66,6 +69,8 @@ public:
 	std::shared_ptr<Mesh> GetMesh() const { return m_Mesh; }
 	
 protected:
+	bool mb_Enabled = true;
+
 	BoundingBox m_AABB {};
 
 	// Mesh local origin rotated by model's current rotation matrix

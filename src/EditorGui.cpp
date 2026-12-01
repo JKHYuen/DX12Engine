@@ -782,7 +782,6 @@ LSHIFT: Move fast\n\
 							sb_EnableDirLightGizmo = true;
 						}
 					}
-					ImGuiHelpMarker("Known Bug: Gizmo axes do not line up with directional light.");
 				}
 
 				if(ImGui::ColorEdit3("Light Color", s_SceneDirLightColor, kHDRColorEditFlags)) {

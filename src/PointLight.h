@@ -49,9 +49,6 @@ public:
 	
 	std::shared_ptr<Texture> GetShadowDepthTexture() const;
 
-	bool GetEnabledState() const { return mb_Enabled; };
-	void SetEnabledState(bool state) { mb_Enabled = state; };
-
 	XMFLOAT3 GetColor() const { return m_Color; };
 	void SetColor(float r, float g, float b) { m_Color = XMFLOAT3(r, g, b); };
 
@@ -59,8 +56,6 @@ public:
 	void SetRadius(float radius) { m_Radius = radius; };
 
 private:	
-	bool mb_Enabled = true;
-
 	XMFLOAT3 m_Color;
 	float m_Radius;
 

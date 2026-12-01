@@ -37,8 +37,10 @@ PointLight::PointLight(Device& device, const std::string& name, PointLightParams
 	, m_VisualizationMesh(params.visualizationMesh)
 	, m_UnlitPSO(params.unlitPSO)
 	, m_DepthPSO(params.depthPSO)
-	, mb_Enabled(b_Enable)
+
 {
+	mb_Enabled = b_Enable;
+
 	auto shadowCubemapDesc = CD3DX12_RESOURCE_DESC::Tex2D(
 		DXGI_FORMAT_D32_FLOAT, sk_ShadowCubemapResolution, sk_ShadowCubemapResolution,
 		6, 1, 1, 0, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL

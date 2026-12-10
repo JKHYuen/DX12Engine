@@ -110,6 +110,7 @@
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\BentNormalBaker.cpp" />
     <ClCompile Include="src\AssetImporter.cpp" />
     <ClCompile Include="src\BloomEffect.cpp" />
     <ClCompile Include="src\BloomPSO.cpp" />
@@ -271,6 +272,7 @@
     <ClCompile Include="src\Skybox.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\BentNormalBaker.h" />
     <ClInclude Include="src\AssetImporter.h" />
     <ClInclude Include="src\BloomEffect.h" />
     <ClInclude Include="src\BloomPSO.h" />
@@ -354,6 +356,10 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <FileType>Document</FileType>
     </ClInclude>
+    <FxCompile Include="shaders\BentNormal_PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
     <FxCompile Include="shaders\PBR_HS_EdgeTess.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Hull</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">6.0</ShaderModel>

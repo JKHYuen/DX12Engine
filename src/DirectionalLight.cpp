@@ -88,9 +88,10 @@ void DirectionalLight::SetQuaternionAngle(XMVECTOR rotationQuaternion) {
     XMStoreFloat4x4(&m_LightViewMatrix, XMMatrixLookAtLH(XMLoadFloat3(&m_Translation), XMLoadFloat3(&lookAt), XMLoadFloat3(&up)));
 }
 
+// Results can be cached as member var with dirty flag for calculation
 XMFLOAT2 DirectionalLight::GetDegreeEulerAngles() const {
     float x = m_NormDirectionVector.x;
-    float z = m_NormDirectionVector.y;
+    float z = m_NormDirectionVector.y; // *swizzle
     float y = m_NormDirectionVector.z;
 
     float r = XMVectorGetX(XMVector3Length(XMLoadFloat4(&m_NormDirectionVector)));

@@ -261,7 +261,8 @@ EditorGui::EditorGui(Device& device, DXGI_FORMAT RTVformat, int bufferCount, HWN
 	ImGui::CreateContext();
 	ImPlot::CreateContext();
 
-	//ImGuiIO& io = ImGui::GetIO();
+	ImGuiIO& io = ImGui::GetIO();
+	io.Fonts->AddFontDefaultVector();
 	//io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 	//io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
 	//io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
@@ -707,7 +708,6 @@ LSHIFT: Move fast\n\
 					s_ShadowRenderDistance = sceneLight.GetShadowRenderDistance();
 				}
 
-
 				if(ImGui::DragFloat2("Direction", s_SceneDirLightEulerDegreeAngle, 0.1f, 0.0f, 360.0f, "%.2f", kSliderFlags | ImGuiSliderFlags_WrapAround)) {
 					sceneLight.SetEulerDegreeAngles(s_SceneDirLightEulerDegreeAngle[0], s_SceneDirLightEulerDegreeAngle[1], 0.0f);
 				}
@@ -757,8 +757,8 @@ LSHIFT: Move fast\n\
 							float gizmoDeltaRotY = s_GizmoEulerDegreeAngleDelta[0];
 
 							// Only allow one axis to move at a time. ImGuizmo internal matrix calculations introduce error, causing instability in other axes. 0.1 is an arbitrary threshold.
-							if(std::abs(gizmoDeltaRotX) >= 0.1) gizmoDeltaRotY = 0.0f;
-							if(std::abs(gizmoDeltaRotY) >= 0.1) gizmoDeltaRotX = 0.0f;
+							if(std::abs(gizmoDeltaRotX) >= 0.1f) gizmoDeltaRotY = 0.0f;
+							if(std::abs(gizmoDeltaRotY) >= 0.1f) gizmoDeltaRotX = 0.0f;
 
 							// Note: delta limited to 90 degrees (values should be low in normal use) as a hacky way to fix bug where directional light y angle flips by 180 degrees if x angle delta is too big (exact cause unknown)
 							if(std::abs(gizmoDeltaRotX) < 90 && std::abs(gizmoDeltaRotY) < 90) {

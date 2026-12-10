@@ -35,6 +35,8 @@ Texture2D DirectionalShadowMap           : register(t6);
 TextureCube<float4> PointLightShadowMaps[MAX_POINT_LIGHT_COUNT] : register(t7);
 
 SamplerState AnisoWrapSampler                    : register(s0);
+
+// TODO: these probably only need to be bilinear
 SamplerState TrilinearClampSampler               : register(s1); // for BRDF lut
 SamplerComparisonState TrilinearBorderCmpSampler : register(s2); // for directional shadow map
 
@@ -67,6 +69,7 @@ float IsotropicNDFFiltering(float3 normal, float roughness2) {
 // Normal distribution function
 float DistributionGGX(float3 N, float3 H, float roughness) {
     float a = roughness * roughness;
+
     float a2 = a * a;
     //float a2 = IsotropicNDFFiltering(N, a);
     
@@ -109,7 +112,7 @@ float3 FresnelSchlickRoughness(float cosTheta, float3 f0, float roughness) {
 
 float3 CalcReflectanceFromLight(const float3 lightDir, const float3 radiance, const float3 albedo, const float3 metallic, const float3 f0, const float roughness, const float3 normal, const float3 viewDirection, const float NdotV) {
     const float3 H = normalize(viewDirection + lightDir);
-    const float NdotL = max(dot(normal, lightDir), 0.0);
+    const float NdotL = max(dot(normal, lightDir), 0.0001);
 
     // Cook-Torrance BRDF
     const float NDF = DistributionGGX(normal, H, roughness);
@@ -119,10 +122,6 @@ float3 CalcReflectanceFromLight(const float3 lightDir, const float3 radiance, co
     const float3 numerator = NDF * G * F;
     const float denominator = max(4.0 * NdotV * NdotL, 0.0001);
     const float3 specular = numerator / denominator;
-    
-    // (Bandaid Fix) Prevent artifacts from extremely bright pixels on perfectly smooth materials
-    // This may cause some specular highilghts to be omitted (e.g. marble sphere from demo scene)
-    //specular = clamp(specular, 0, 10000);
     
     // for energy conservation, the diffuse and specular light can't
     // be above 1.0 (unless the surface emits light); to preserve this
@@ -252,7 +251,7 @@ float4 main(PixelInputType i) : SV_TARGET {
     
     // Values used throughout shader
     const float3 viewDirection = normalize(i.cameraPosition.xyz - i.worldPosition.xyz);
-    const float NdotV = max(dot(normal, viewDirection), 0.0);
+    const float NdotV = max(dot(normal, viewDirection), 0.0); 
     // calculate reflectance at normal incidence; if dia-electric (like plastic) use F0 
     // of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)    
     const float3 diaf0 = 0.04;
@@ -260,7 +259,7 @@ float4 main(PixelInputType i) : SV_TARGET {
 
 /// PBR DIRECT LIGHTING (LO)
     /// Directional light
-    float3 dirLightLo = CalcReflectanceFromLight(-DirLight.xyz, DirLightColor.rgb, albedo, metallic, F0, roughness, normal, viewDirection, NdotV);
+    float3 directionalLightLo = CalcReflectanceFromLight(normalize(-DirLight.xyz), DirLightColor.rgb, albedo, metallic, F0, roughness, normal, viewDirection, NdotV);
     
     /// Calculate Directional Light Shadow
     // Calculate the projected texture coordinates.
@@ -284,7 +283,7 @@ float4 main(PixelInputType i) : SV_TARGET {
         }
         dirLightShadowFactor /= 9.0;
     }
-    dirLightLo *= dirLightShadowFactor;
+    directionalLightLo *= dirLightShadowFactor;
     // End Directional Light
      
     /// Point Lights
@@ -300,7 +299,7 @@ float4 main(PixelInputType i) : SV_TARGET {
         const float factor = distanceSquare * PointLights[idx].ColorInvRadius.a * PointLights[idx].ColorInvRadius.a;
         const float smoothFactor = max(1.0 - factor * factor, 0.0);
         const float attenuation = (smoothFactor * smoothFactor) / max(distanceSquare, 1e-4);
-        const float3 currentPointLightLo = CalcReflectanceFromLight(pointLightDir, radiance * attenuation, albedo, metallic, F0, roughness, normal, viewDirection, NdotV);
+        const float3 currentPointLightLo = CalcReflectanceFromLight(normalize(pointLightDir), radiance * attenuation, albedo, metallic, F0, roughness, normal, viewDirection, NdotV);
         
         /// Calculate Point Light Shadows
         // Note:  
@@ -308,7 +307,7 @@ float4 main(PixelInputType i) : SV_TARGET {
         //  - Vector offset should be more random (poisson disk?).
 
         // cubemapTexelSize should scale with cubemap resolution, but using this value for now for sufficently soft shadows
-        const float2 cubemapTexelSize = 0.01; 
+        const float2 cubemapTexelSize = 0.01;
         //float width, height, numOfLevels;
         //PointLightShadowMap0.GetDimensions(0, width, height, numOfLevels);
         //const float2 cubemapTexelSize = 1.0 / width;
@@ -358,9 +357,9 @@ float4 main(PixelInputType i) : SV_TARGET {
         const float parallaxSelfShadowFactor = pow(CalcParallaxSoftShadowMultiplier(normalize(mul(-DirLight.xyz, TBN)), i.uv, 1.0 - MaterialTex.Sample(AnisoWrapSampler, i.uv).a), 16.0);
     // Note: pow above causes invalid values sometimes (blows up bloom effect), this seems to only happen on specific materials
     // saturate() ensures valid values
-        dirLightLo *= saturate(parallaxSelfShadowFactor);
+        directionalLightLo *= saturate(parallaxSelfShadowFactor);
     }
 ///
     
-    return float4(ambient + pointLightLo + dirLightLo, 1);
+    return float4(ambient + pointLightLo + directionalLightLo, 1);
 }

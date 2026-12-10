@@ -213,6 +213,9 @@
     <ClCompile Include="src\DepthPSO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\BentNormalBaker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Helpers.h">
@@ -444,6 +447,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="shaders\Common.hlsli" />
+    <ClInclude Include="src\BentNormalBaker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="shaders\PBR_VS.hlsl" />
@@ -465,6 +471,7 @@
     <FxCompile Include="shaders\PBR_HS_UniformTess.hlsl" />
     <FxCompile Include="shaders\PBR_HS_EdgeTess.hlsl" />
     <FxCompile Include="shaders\PointLightShadowDepthWrite_PS.hlsl" />
+    <FxCompile Include="shaders\BentNormal_PS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="include\assimp\Assimp.sln" />

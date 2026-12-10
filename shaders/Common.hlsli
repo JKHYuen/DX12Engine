@@ -1,4 +1,5 @@
 #define PI 3.14159265358979323846
+#define EPSILON 1e-4
 
 // Must change cubemap gen LOD count if this value is changed
 #define MAX_REFLECTION_LOD 9.0

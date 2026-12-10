@@ -80,7 +80,7 @@ float DistributionGGX(float3 N, float3 H, float roughness) {
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
 
-    return num / max(denom, 0.0001);
+    return num / max(denom, EPSILON);
 }
 
 float GeometrySchlickGGX(float NdotV, float roughness) {
@@ -90,7 +90,7 @@ float GeometrySchlickGGX(float NdotV, float roughness) {
     float num = NdotV;
     float denom = NdotV * (1.0 - k) + k;
 
-    return num / max(denom, 0.0001);
+    return num / max(denom, EPSILON);
 }
 
 float GeometrySmith(float NdotV, float NdotL, float roughness) {
@@ -112,7 +112,7 @@ float3 FresnelSchlickRoughness(float cosTheta, float3 f0, float roughness) {
 
 float3 CalcReflectanceFromLight(const float3 lightDir, const float3 radiance, const float3 albedo, const float3 metallic, const float3 f0, const float roughness, const float3 normal, const float3 viewDirection, const float NdotV) {
     const float3 H = normalize(viewDirection + lightDir);
-    const float NdotL = max(dot(normal, lightDir), 0.0001);
+    const float NdotL = max(dot(normal, lightDir), EPSILON);
 
     // Cook-Torrance BRDF
     const float NDF = DistributionGGX(normal, H, roughness);
@@ -120,7 +120,7 @@ float3 CalcReflectanceFromLight(const float3 lightDir, const float3 radiance, co
     const float3 F = FresnelSchlick(dot(H, viewDirection), f0);
            
     const float3 numerator = NDF * G * F;
-    const float denominator = max(4.0 * NdotV * NdotL, 0.0001);
+    const float denominator = max(4.0 * NdotV * NdotL, EPSILON);
     const float3 specular = numerator / denominator;
     
     // for energy conservation, the diffuse and specular light can't
@@ -251,7 +251,7 @@ float4 main(PixelInputType i) : SV_TARGET {
     
     // Values used throughout shader
     const float3 viewDirection = normalize(i.cameraPosition.xyz - i.worldPosition.xyz);
-    const float NdotV = max(dot(normal, viewDirection), 0.0); 
+    const float NdotV = max(dot(normal, viewDirection), EPSILON); 
     // calculate reflectance at normal incidence; if dia-electric (like plastic) use F0 
     // of 0.04 and if it's a metal, use the albedo color as F0 (metallic workflow)    
     const float3 diaf0 = 0.04;
